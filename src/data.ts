@@ -353,10 +353,9 @@ export const FEATURED_WORK: FeaturedWork[] = [
     {
         number: "01",
         title: "이마트24 모바일 POS MAUI 전환",
-        period: "2026.02 – 현재",
+        period: "2026.02 – 2028.12",
         client: "(주)이마트 · (주)다온링크",
         role: "설계 · 개발",
-        status: "진행 중",
         problem: "매장에서 쓰던 Xamarin 기반 모바일 POS를 MAUI로 옮기는 작업이었습니다. 화면과 로직이 예전 프레임워크 구조에 맞춰져 있어 그대로는 옮겨지지 않았습니다.",
         solution: "프로젝트 구조와 프레임워크를 MAUI 기준으로 다시 세우고, VIEW와 비즈니스 로직을 순서대로 전환했습니다. 매장에서 쓰던 결제·상품 처리 흐름은 그대로 유지하는 데 초점을 맞췄습니다.",
         tech: ["C#", "Xamarin → MAUI", "MSSQL", "SQLite", "Web API"],
