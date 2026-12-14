@@ -38,7 +38,7 @@ export const ALL_PROJECTS: Project[] = [
         category: 'C#',
         status: "완료",
         description: "Xamarin 기반 모바일 POS를 MAUI 구조로 옮기고, 화면(VIEW)과 비즈니스 로직을 전환했습니다."
-    }
+    },
     {
         id: 24,
         title: "신성통상 차세대 POS 개발",
@@ -363,21 +363,6 @@ export const FEATURED_WORK: FeaturedWork[] = [
     },
     {
         number: "02",
-        title: "TradeVault",
-        period: "2025.12 – 현재",
-        client: "자체 제품 · Anderson Lab",
-        role: "기획 · 개발 · 디자인",
-        status: "출시 준비 중",
-        problem: "거래 내역은 거래소에 남지만, 그때 왜 그렇게 판단했는지는 남지 않습니다. 기록을 모아 두어도 다시 되짚어 보기 어려웠습니다.",
-        solution: "바이낸스 거래를 동기화해 기록을 자동으로 모으고, 포지션을 묶어 매매 패턴을 분석하는 데스크톱 앱으로 만들었습니다. 기획부터 개발·디자인까지 혼자 진행했습니다.",
-        tech: ["Electron", "React", "TypeScript"],
-        image: "/portfolio/2_1.png",
-        imageAlt: "TradeVault 대시보드 화면",
-        caption: "TradeVault 대시보드",
-        link: "/products/25",
-    },
-    {
-        number: "03",
         title: "신성통상 차세대 POS",
         period: "2025.03 – 2025.10",
         client: "(주)신성통상 · (주)아이와이씨앤씨",
@@ -387,7 +372,7 @@ export const FEATURED_WORK: FeaturedWork[] = [
         tech: ["C#", "WPF", "MSSQL", "Web API"],
     },
     {
-        number: "04",
+        number: "03",
         title: "GS칼텍스 바로주유 · 컴플라이언스",
         period: "2024.01 – 2025.02",
         client: "(주)GS칼텍스",
@@ -397,7 +382,7 @@ export const FEATURED_WORK: FeaturedWork[] = [
         tech: ["ASP.NET Core", "ASP.NET", "MSSQL", "Web API", "Socket"],
     },
     {
-        number: "05",
+        number: "04",
         title: "SK 품질 관리 시스템",
         period: "2021.10 – 2023.02",
         client: "(주)SK이노베이션 · (주)SK하이닉스",
@@ -407,7 +392,7 @@ export const FEATURED_WORK: FeaturedWork[] = [
         tech: ["C#", "Winform", "Oracle", "Web API"],
     },
     {
-        number: "06",
+        number: "05",
         title: "CGV 키오스크 (티켓 발권 · 매점 주문)",
         period: "2018.12 – 2021.09",
         client: "(주)CGV",
