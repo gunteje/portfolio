@@ -1,13 +1,30 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import emailjs from '@emailjs/browser';
 import { motion } from 'framer-motion';
-import { ALL_PROJECTS, SKILLS, MILESTONES } from '../data';
-import { CodeIcon, DatabaseIcon, LayoutIcon, LockIcon } from '../icons';
+import { Link } from 'react-router-dom';
+import {
+    ALL_PROJECTS,
+    CATEGORY_LABELS,
+    ERAS,
+    FEATURED_WORK,
+    SKILLS,
+    startYear,
+    type CategoryKey,
+} from '../data';
+
+const CATEGORY_KEYS: CategoryKey[] = ['All', 'C#', 'Web', 'DB', 'C++', 'Products'];
+
+const CONTACT_LINKS = [
+    { label: 'GitHub', value: 'github.com/gunteje', href: 'https://github.com/gunteje' },
+    { label: '기술 블로그', value: 'devnotes-kr.blogspot.com', href: 'https://devnotes-kr.blogspot.com' },
+    { label: '이메일', value: 'airnbsong@gmail.com', href: 'mailto:airnbsong@gmail.com' },
+];
 
 function Portfolio() {
-    const [filter, setFilter] = useState<'All' | 'C#' | 'Web' | 'DB' | 'C++' | 'Products'>('All');
+    const [category, setCategory] = useState<CategoryKey>('All');
+    const [openEras, setOpenEras] = useState<Record<string, boolean>>({ '2023 – 현재': true });
     const [phone, setPhone] = useState("");
-    const [inquiryType, setInquiryType] = useState("general");
+    const [inquiryType, setInquiryType] = useState("project");
     const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
     const validateField = (name: string, value: string) => {
@@ -48,320 +65,442 @@ function Portfolio() {
         if (errors.phone) validateField("phone", formatted);
     };
 
-    const filteredProjects = ALL_PROJECTS.filter(p => filter === 'All' || p.category === filter);
+    const eraGroups = useMemo(
+        () =>
+            ERAS.map(era => ({
+                era,
+                items: ALL_PROJECTS
+                    .filter(p => category === 'All' || p.category === category)
+                    .filter(p => {
+                        const year = startYear(p);
+                        return year >= era.from && year <= era.to;
+                    }),
+            })),
+        [category]
+    );
+
+    const visibleEras = eraGroups.filter(g => g.items.length > 0);
+    const allOpen = visibleEras.length > 0 && visibleEras.every(g => openEras[g.era.label]);
+
+    const handleCategory = (key: CategoryKey) => {
+        setCategory(key);
+        if (key === 'All') {
+            setOpenEras({ '2023 – 현재': true });
+        } else {
+            const next: Record<string, boolean> = {};
+            ERAS.forEach(era => { next[era.label] = true; });
+            setOpenEras(next);
+        }
+    };
+
+    const toggleEra = (label: string) => {
+        setOpenEras(prev => ({ ...prev, [label]: !prev[label] }));
+    };
+
+    const toggleAll = () => {
+        const next: Record<string, boolean> = {};
+        visibleEras.forEach(g => { next[g.era.label] = !allOpen; });
+        setOpenEras(prev => ({ ...prev, ...next }));
+    };
 
     return (
         <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.4 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35 }}
         >
-            {/* Hero */}
+            {/* ── Hero ─────────────────────────────── */}
             <section className="hero">
-                <div className="hero-background">
-                    <div className="blob blob-1"></div>
-                    <div className="blob blob-2"></div>
-                </div>
-                <div className="container" style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                    <h2 style={{ fontSize: '1rem', color: 'var(--text-secondary)', fontWeight: 500, letterSpacing: '0.2em', marginBottom: '1.5rem' }}>SENIOR SOFTWARE ENGINEER</h2>
-                    <h1 style={{ textAlign: 'left', maxWidth: '850px', marginBottom: '1.5rem' }}>
-                        기술은 비즈니스를 돕는 도구이지만,<br />
-                        <span className="gradient-text">그것을 완성하는 것은 사람의 정성입니다.</span>
-                    </h1>
-                    <p style={{ fontSize: '1.1rem', color: 'var(--text-secondary)', maxWidth: '650px', lineHeight: '1.8', marginBottom: '3rem' }}>
-                        화려한 코드를 넘어, 비즈니스의 성공을 진심으로 고민하는 정성으로 보답합니다.
-                    </p>
-
-                    <div className="summary-bar" style={{ display: 'flex', flexWrap: 'wrap', gap: '3rem', padding: '2.5rem', border: '1px solid var(--glass-border)', borderRadius: '12px', background: 'var(--bg-secondary)', width: '100%', maxWidth: '900px' }}>
-                        <div className="summary-item">
-                            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.1em' }}>EXPERIENCE</div>
-                            <div style={{ fontSize: '1.8rem', fontWeight: 700 }}>19+ Years</div>
-                        </div>
-                        <div className="summary-item">
-                            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.1em' }}>PROJECTS</div>
-                            <div style={{ fontSize: '1.8rem', fontWeight: 700 }}>30+ Successfully Done</div>
-                        </div>
-                        <div className="summary-item">
-                            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.1em' }}>CLIENTS</div>
-                            <div style={{ fontSize: '1.8rem', fontWeight: 700 }}>Samsung , SK , KT, GS, CJ, Lotte</div>
-                        </div>
-                    </div>
-
-                    <div style={{ marginTop: '3.5rem' }}>
-                        <a href="#projects" className="btn-primary" style={{ marginRight: '1rem' }}>프로젝트 이력</a>
-                        <a href="#contact" className="btn-secondary" style={{ padding: '1rem 2.4rem', borderRadius: '4px', border: '1px solid var(--glass-border)', fontSize: '0.9rem', fontWeight: 600 }}>문의하기</a>
-                    </div>
-                </div>
-            </section>
-
-            {/* Milestones (Timeline) */}
-            <section id="milestones" className="section" style={{ background: 'var(--bg-secondary)' }}>
                 <div className="container">
-                    <h2 className="section-title">히스토리</h2>
-                    <div className="timeline">
-                        {MILESTONES.map((m, i) => (
-                            <div key={i} className="timeline-item">
-                                <div className="timeline-dot"></div>
-                                <div className="timeline-content">
-                                    <div className="timeline-date">{m.date}</div>
-                                    <div className="timeline-company">
-                                        {m.desc.map((item, idx) => (
-                                            <div key={idx}>{item}</div>
-                                        ))}
-                                    </div>
-                                </div>
+                    <div className="hero-inner">
+                        <p className="eyebrow">Portfolio</p>
+                        <h1>
+                            현장의 문제를 차분하게,<br />
+                            <em>끝까지 풀어냅니다.</em>
+                        </h1>
+                        <p className="hero-lead">
+                            POS·결제, 품질·데이터 시스템, 데스크톱 애플리케이션을 만들어 왔습니다.
+                            요구가 바뀌어도 손이 덜 가는 구조와, 현장에서 바로 쓸 수 있는 화면을 먼저 생각합니다.
+                        </p>
+
+                        <div className="hero-actions">
+                            <a href="#work" className="btn btn--primary">대표 작업 보기</a>
+                            <a href="#contact" className="btn btn--ghost">문의하기</a>
+                        </div>
+
+                        <dl className="hero-facts">
+                            <div className="hero-fact">
+                                <dt>하는 일</dt>
+                                <dd>POS · 결제 시스템, 품질 · 데이터 시스템, 데스크톱 애플리케이션</dd>
                             </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            {/* Skills Section */}
-            <section id="skills" className="section">
-                <div className="container">
-                    <h2 className="section-title">보유 역량</h2>
-                    <div className="skills-container">
-                        {SKILLS.map((s, i) => (
-                            <div key={i} className="skill-card">
-                                <h3>
-                                    {i === 0 ? <CodeIcon /> : i === 1 ? <LayoutIcon /> : <DatabaseIcon />}
-                                    {s.category}
-                                </h3>
-                                <div className="skill-list">
-                                    {s.list.map((skill, j) => (
-                                        <span key={j} className="skill-tag">{skill}</span>
-                                    ))}
-                                </div>
+                            <div className="hero-fact">
+                                <dt>쓰는 기술</dt>
+                                <dd>C# · .NET, WPF · MAUI, ASP.NET, MSSQL · Oracle, React · TypeScript</dd>
                             </div>
-                        ))}
+                            <div className="hero-fact">
+                                <dt>기록</dt>
+                                <dd>2006년부터 지금까지 {ALL_PROJECTS.length}개 프로젝트</dd>
+                            </div>
+                        </dl>
                     </div>
                 </div>
             </section>
 
-            {/* Projects Section */}
-            <section id="projects" className="section" style={{ background: 'var(--bg-secondary)' }}>
+            {/* ── 대표 작업 ─────────────────────────── */}
+            <section id="work" className="section section--alt">
                 <div className="container">
-                    <h2 className="section-title">프로젝트 이력</h2>
-
-                    <div className="filter-tabs">
-                        {(['All', 'Products', 'C#', 'Web', 'DB', 'C++'] as const).map(t => (
-                            <button
-                                key={t}
-                                className={`filter-tab ${filter === t ? 'active' : ''}`}
-                                onClick={() => setFilter(t)}
-                            >
-                                {t}
-                            </button>
-                        ))}
-                    </div>
-
-                    <div style={{ marginBottom: '2rem', textAlign: 'center' }}>
-                        <p style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', opacity: 0.6 }}>
-                            * PM(관리) PL(리더) AD(설계) PG(개발) SP(시스템) SM(유지보수) OP(운영) DBA(DB)
+                    <div className="section-head">
+                        <p className="eyebrow">Selected Work</p>
+                        <h2>대표 작업</h2>
+                        <p>
+                            오래 쓰이는 시스템을 만들며 정리한 작업들입니다. 무엇이 문제였고,
+                            어떻게 풀었는지를 중심으로 골랐습니다.
                         </p>
                     </div>
 
-                    <div className="projects-grid">
-                        {filteredProjects.map(p => (
-                            <div key={p.id} className="project-card">
-                                <div className="project-header">
-                                    <div className="project-icon-box">
-                                        <LockIcon />
-                                    </div>
-                                    <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{p.period}</span>
+                    <div className="work-list">
+                        {FEATURED_WORK.map(item => (
+                            <article className="work-row" key={item.number}>
+                                <div className="work-meta">
+                                    <span className="work-number">{item.number}</span>
+                                    <span className="work-period">{item.period}</span>
+                                    <span className="work-client">{item.client}</span>
                                 </div>
-                                <h3 className="project-title">{p.title}</h3>
-                                <div style={{ fontSize: '0.85rem', color: 'var(--accent-primary)', marginBottom: '1rem', fontWeight: 600 }}>
-                                    {p.client} | {p.role}
+                                <div className="work-body">
+                                    <h3>{item.title}</h3>
+                                    <div className="work-sub">
+                                        {item.status && <span className="chip">{item.status}</span>}
+                                        <span>{item.role}</span>
+                                    </div>
+
+                                    <dl className="work-blocks">
+                                        <div className="work-block">
+                                            <dt>문제</dt>
+                                            <dd>{item.problem}</dd>
+                                        </div>
+                                        <div className="work-block">
+                                            <dt>해결</dt>
+                                            <dd>{item.solution}</dd>
+                                        </div>
+                                    </dl>
+
+                                    <div className="work-tags">
+                                        {item.tech.map(tech => (
+                                            <span className="tag" key={tech}>{tech}</span>
+                                        ))}
+                                    </div>
+
+                                    {item.image && (
+                                        <figure className="work-figure">
+                                            <img src={item.image} alt={item.imageAlt ?? item.title} loading="lazy" />
+                                            {item.caption && <figcaption>{item.caption}</figcaption>}
+                                        </figure>
+                                    )}
+
+                                    {item.link && (
+                                        <Link to={item.link} className="work-link">
+                                            제품 자세히 보기 →
+                                        </Link>
+                                    )}
                                 </div>
-                                {p.images && p.images.length > 0 && (
-                                    <div style={{ marginBottom: '1rem', borderRadius: '8px', overflow: 'hidden', border: '1px solid var(--glass-border)' }}>
-                                        <img src={p.images[0]} alt={p.title} style={{ width: '100%', height: 'auto', display: 'block' }} />
-                                    </div>
-                                )}
-                                {!p.images && p.imageUrl && (
-                                    <div style={{ marginBottom: '1rem', borderRadius: '8px', overflow: 'hidden', border: '1px solid var(--glass-border)' }}>
-                                        <img src={p.imageUrl} alt={p.title} style={{ width: '100%', height: 'auto', display: 'block' }} />
-                                    </div>
-                                )}
-                                <p className="project-desc">{p.description}</p>
-                                {p.features && (
-                                    <ul style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1rem', paddingLeft: '1.2rem', lineHeight: '1.6' }}>
-                                        {p.features.map((f, idx) => <li key={idx} style={{ marginBottom: '0.3rem' }}>{f}</li>)}
-                                    </ul>
-                                )}
-                                <div className="project-footer">
-                                    <div className="project-tags">
-                                        {p.tech.map((t, i) => (
-                                            <span key={i} className="project-tag">{t}</span>
+                            </article>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* ── 전체 경력 아카이브 ─────────────────── */}
+            <section id="career" className="section">
+                <div className="container">
+                    <div className="section-head">
+                        <p className="eyebrow">Career Archive</p>
+                        <h2>전체 경력</h2>
+                        <p>
+                            2006년부터 지금까지 진행한 프로젝트 {ALL_PROJECTS.length}개를 연도별로 정리했습니다.
+                            필요한 연도만 펼쳐 보세요.
+                        </p>
+                    </div>
+
+                    <div className="archive">
+                        <div className="archive-controls">
+                            <div className="chips">
+                                {CATEGORY_KEYS.map(key => (
+                                    <button
+                                        key={key}
+                                        className={`chip-btn ${category === key ? 'active' : ''}`}
+                                        onClick={() => handleCategory(key)}
+                                    >
+                                        {CATEGORY_LABELS[key]}
+                                    </button>
+                                ))}
+                            </div>
+                            <button className="text-btn" onClick={toggleAll}>
+                                {allOpen ? '모두 접기' : '모두 펼치기'}
+                            </button>
+                        </div>
+
+                        {visibleEras.length === 0 && (
+                            <p className="archive-empty">해당하는 프로젝트가 없습니다.</p>
+                        )}
+
+                        <p className="archive-legend">
+                            AD 설계 · PL 리더 · PG 개발 · SM 유지보수 · OP 운영 · DBA 데이터베이스
+                        </p>
+
+                        {eraGroups.map(({ era, items }) => {
+                            if (items.length === 0) return null;
+                            const open = !!openEras[era.label];
+                            return (
+                                <div className={`era ${open ? 'open' : ''}`} key={era.label}>
+                                    <button className="era-head" onClick={() => toggleEra(era.label)} aria-expanded={open}>
+                                        <span className="era-years">{era.label}</span>
+                                        <span className="era-right">
+                                            <span className="era-count">{items.length}개</span>
+                                            <span className="era-chevron" aria-hidden="true" />
+                                        </span>
+                                    </button>
+                                    <div className="era-body">
+                                        {items.map(p => (
+                                            <div className="archive-row" key={p.id}>
+                                                <span className="archive-period">{p.period}</span>
+                                                <div>
+                                                    <div className="archive-title">{p.title}</div>
+                                                    <p className="archive-desc">{p.description}</p>
+                                                </div>
+                                                <div className="archive-side">
+                                                    <span className="archive-client">{p.client}</span>
+                                                    <span>{p.role}</span>
+                                                </div>
+                                            </div>
                                         ))}
                                     </div>
                                 </div>
-                            </div>
-                        ))}
+                            );
+                        })}
+                    </div>
+                </div>
+            </section>
+
+            {/* ── 소개 ─────────────────────────────── */}
+            <section id="about" className="section section--alt">
+                <div className="container">
+                    <div className="section-head">
+                        <p className="eyebrow">About</p>
+                        <h2>일하는 방식</h2>
                     </div>
 
+                    <div className="about-grid">
+                        <div className="about-text">
+                            <p>
+                                2006년에 개발을 시작해 <strong>POS·결제, 품질·데이터 시스템, 데스크톱 애플리케이션</strong>을
+                                주로 만들어 왔습니다. 매일 수백, 수천 번씩 쓰이는 프로그램이라
+                                눈에 보이는 기능보다 오래 버티는 구조를 먼저 봅니다.
+                            </p>
+                            <p>
+                                요구사항은 언제든 바뀝니다. 그래서 화면과 로직을 나눠 두고, 바뀌는 부분만
+                                고칠 수 있게 만드는 편입니다. 인수인계와 유지보수를 맡는 사람이 코드를
+                                읽고 바로 손댈 수 있어야 한다고 생각합니다.
+                            </p>
+                            <p>
+                                지금은 직접 만든 매매 기록 앱 <strong>TradeVault</strong>를 출시 준비 중입니다.
+                                기획부터 화면, 개발, 배포까지 혼자 맡아 진행하고 있습니다.
+                            </p>
+                        </div>
+
+                        <div className="skills">
+                            {SKILLS.map(group => (
+                                <div className="skill-group" key={group.category}>
+                                    <h3>{group.category}</h3>
+                                    <div className="skill-list">
+                                        {group.list.map(skill => (
+                                            <span className="skill-tag" key={skill}>{skill}</span>
+                                        ))}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
                 </div>
             </section>
 
-            {/* About Section (Philosophy) */}
-            <section id="about" className="section">
-                <div className="container" style={{ maxWidth: '800px', textAlign: 'center' }}>
-                    <h2 className="section-title">소중한 인연과 가치</h2>
-                    <p style={{ fontSize: '1.2rem', color: 'var(--text-secondary)' }}>
-                        "기술은 비즈니스를 돕는 도구이지만, 그것을 만드는 것은 사람의 정성입니다."<br /><br />
-                        수많은 대기업과 공공기관의 신뢰를 바탕으로, 단순한 개발을 넘어
-                        지속 가능한 시스템을 만들기 위해 오늘도 성실하게 나아갑니다.
-                    </p>
-                </div>
-            </section>
-
-            {/* Contact Section */}
+            {/* ── 문의 ─────────────────────────────── */}
             <section id="contact" className="section contact">
-                <div className="container" style={{ maxWidth: '600px' }}>
-                    <h2 className="section-title">언제든 문의해 주세요</h2>
-                    <p style={{ marginBottom: '3rem' }}>
-                        함께 고민하고 해결하는 즐거움을 아는 개발자입니다.<br />
-                        아래 내용을 남겨주시면 정성껏 답변 드리겠습니다.
-                    </p>
+                <div className="container">
+                    <div className="section-head">
+                        <p className="eyebrow">Contact</p>
+                        <h2>문의</h2>
+                        <p>
+                            프로젝트 의뢰나 기술 자문이 필요하시면 아래로 남겨주세요.
+                            확인한 뒤 순서대로 답변드리겠습니다.
+                        </p>
+                    </div>
 
-                    <form className="contact-form" noValidate onSubmit={(e) => {
-                        e.preventDefault();
+                    <div className="contact-grid">
+                        <div>
+                            <div className="contact-links">
+                                {CONTACT_LINKS.map(link => (
+                                    <a
+                                        className="contact-link"
+                                        key={link.label}
+                                        href={link.href}
+                                        target={link.href.startsWith('mailto:') ? undefined : '_blank'}
+                                        rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer'}
+                                    >
+                                        <span className="label">{link.label}</span>
+                                        <span className="value">{link.value}</span>
+                                    </a>
+                                ))}
+                            </div>
+                            <p className="contact-note">
+                                작업 기록과 공부한 내용은 기술 블로그 <strong>데브노트</strong>에,
+                                코드는 GitHub에 정리해 두고 있습니다.
+                            </p>
+                        </div>
 
-                        const formData = new FormData(e.currentTarget);
-                        const nameValue = formData.get('from_name') as string;
-                        const emailValue = formData.get('email') as string;
-                        const phoneValue = formData.get('phone') as string;
-                        const messageValue = formData.get('message') as string;
+                        <form
+                            className="contact-form"
+                            noValidate
+                            onSubmit={(e) => {
+                                e.preventDefault();
 
-                        const isNameValid = validateField("from_name", nameValue);
-                        const isEmailValid = validateField("email", emailValue);
-                        const isPhoneValid = validateField("phone", phoneValue);
-                        const isMessageValid = validateField("message", messageValue);
+                                const formData = new FormData(e.currentTarget);
+                                const nameValue = formData.get('from_name') as string;
+                                const emailValue = formData.get('email') as string;
+                                const phoneValue = formData.get('phone') as string;
+                                const messageValue = formData.get('message') as string;
 
-                        if (!isNameValid || !isEmailValid || !isPhoneValid || !isMessageValid) {
-                            return;
-                        }
+                                const isNameValid = validateField("from_name", nameValue);
+                                const isEmailValid = validateField("email", emailValue);
+                                const isPhoneValid = validateField("phone", phoneValue);
+                                const isMessageValid = validateField("message", messageValue);
 
-                        // --- 연동 및 보안 정보 ---
-                        const SERVICE_ID = "service_r5yaf9g";
-                        const TEMPLATE_ID = "template_b261ynr";
-                        const PUBLIC_KEY = "iF3zOaoqrIAXxNmyX";
-                        // ------------------
-
-                        // Spam Honeypot Check
-                        if (formData.get('bot_field')) {
-                            console.log("Spam detected");
-                            return;
-                        }
-
-                        const btn = e.currentTarget.querySelector('button');
-                        if (btn) {
-                            btn.innerText = "메시지 보내는 중...";
-                            btn.disabled = true;
-                        }
-
-                        emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, e.currentTarget, PUBLIC_KEY)
-                            .then(() => {
-                                alert("문의가 성공적으로 전달되었습니다! 조만간 답변 드리겠습니다.");
-                                if (btn) {
-                                    btn.innerText = "전송 완료!";
-                                    btn.style.background = "#10b981";
+                                if (!isNameValid || !isEmailValid || !isPhoneValid || !isMessageValid) {
+                                    return;
                                 }
-                                setPhone("");
-                                setErrors({});
-                                (e.target as HTMLFormElement).reset();
-                            }, (err) => {
-                                alert("전송에 실패했습니다. 이메일(airnbsong@gmail.com)로 직접 연락 부탁드립니다.");
-                                console.error(err);
-                                if (btn) {
-                                    btn.innerText = "다시 시도";
-                                    btn.disabled = false;
-                                }
-                            });
-                    }}>
-                        {/* Honeypot field for spam protection (hidden from users) */}
-                        <input type="text" name="bot_field" style={{ display: 'none' }} tabIndex={-1} autoComplete="off" />
 
-                        <div style={{ display: 'grid', gap: '1.5rem', textAlign: 'left' }}>
-                            <div>
-                                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>문의 유형</label>
+                                // --- 연동 및 보안 정보 ---
+                                const SERVICE_ID = "service_r5yaf9g";
+                                const TEMPLATE_ID = "template_b261ynr";
+                                const PUBLIC_KEY = "iF3zOaoqrIAXxNmyX";
+                                // ------------------
+
+                                // Spam Honeypot Check
+                                if (formData.get('bot_field')) {
+                                    console.log("Spam detected");
+                                    return;
+                                }
+
+                                const btn = e.currentTarget.querySelector('button');
+                                if (btn) {
+                                    btn.innerText = "메시지 보내는 중...";
+                                    btn.disabled = true;
+                                }
+
+                                emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, e.currentTarget, PUBLIC_KEY)
+                                    .then(() => {
+                                        alert("문의가 성공적으로 전달되었습니다! 조만간 답변 드리겠습니다.");
+                                        if (btn) {
+                                            btn.innerText = "전송 완료";
+                                            btn.style.background = "#4C7A5D";
+                                            btn.style.borderColor = "#4C7A5D";
+                                            btn.style.color = "#FFFFFF";
+                                        }
+                                        setPhone("");
+                                        setErrors({});
+                                        (e.target as HTMLFormElement).reset();
+                                    }, (err) => {
+                                        alert("전송에 실패했습니다. 이메일(airnbsong@gmail.com)로 직접 연락 부탁드립니다.");
+                                        console.error(err);
+                                        if (btn) {
+                                            btn.innerText = "다시 시도";
+                                            btn.disabled = false;
+                                        }
+                                    });
+                            }}
+                        >
+                            {/* Honeypot field for spam protection (hidden from users) */}
+                            <input type="text" name="bot_field" style={{ display: 'none' }} tabIndex={-1} autoComplete="off" />
+
+                            <div className="form-field">
+                                <label className="form-label" htmlFor="inquiry_type">문의 유형</label>
                                 <select
+                                    id="inquiry_type"
                                     name="inquiry_type"
+                                    className="form-input"
                                     value={inquiryType}
                                     onChange={(e) => setInquiryType(e.target.value)}
-                                    style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'var(--glass-bg)', border: '1px solid var(--glass-border)', color: 'white', outline: 'none', cursor: 'pointer', appearance: 'none' }}
                                 >
-                                    <option value="general" style={{ background: '#1a1d23' }}>프로젝트 문의</option>
-                                    <option value="solution" style={{ background: '#1a1d23' }}>솔루션 구매 문의</option>
-                                    <option value="education" style={{ background: '#1a1d23' }}>1:1 개인 교육/멘토링</option>
+                                    <option value="project">프로젝트 의뢰</option>
+                                    <option value="consulting">기술 자문 · 마이그레이션 문의</option>
+                                    <option value="general">기타 문의</option>
                                 </select>
                             </div>
 
-                            {inquiryType === 'education' && (
-                                <div style={{ padding: '1.5rem', borderRadius: '12px', background: 'rgba(56, 189, 248, 0.05)', border: '1px dashed rgba(56, 189, 248, 0.3)', marginBottom: '0.5rem' }}>
-                                    <h4 style={{ fontSize: '0.9rem', color: '#38bdf8', marginBottom: '0.8rem', fontWeight: 600 }}>🎓 개인 교육 안내</h4>
-                                    <ul style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', paddingLeft: '1.2rem', lineHeight: '1.7' }}>
-                                        <li>1:1 맞춤형 실무 멘토링 (C#, WPF, 아키텍처 등)</li>
-                                        <li>기본 교육: 시간당 7~15만원 (협의 가능)</li>
-                                        <li>커리큘럼: 상담 후 개인의 레벨과 목표에 맞춰 구성</li>
-                                    </ul>
+                            <div className="form-row">
+                                <div className="form-field">
+                                    <label className="form-label" htmlFor="from_name">성함</label>
+                                    <input
+                                        id="from_name"
+                                        name="from_name"
+                                        type="text"
+                                        className={`form-input ${errors.from_name ? 'invalid' : ''}`}
+                                        placeholder="성함을 입력해주세요"
+                                        onBlur={(e) => validateField("from_name", e.target.value)}
+                                    />
+                                    {errors.from_name && <p className="form-error">{errors.from_name}</p>}
                                 </div>
-                            )}
+                                <div className="form-field">
+                                    <label className="form-label" htmlFor="email">이메일</label>
+                                    <input
+                                        id="email"
+                                        name="email"
+                                        type="email"
+                                        className={`form-input ${errors.email ? 'invalid' : ''}`}
+                                        placeholder="답변받으실 이메일"
+                                        onBlur={(e) => validateField("email", e.target.value)}
+                                    />
+                                    {errors.email && <p className="form-error">{errors.email}</p>}
+                                </div>
+                            </div>
 
-                            <div>
-                                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>성함</label>
+                            <div className="form-field">
+                                <label className="form-label" htmlFor="phone">연락처</label>
                                 <input
-                                    name="from_name"
-                                    type="text"
-                                    placeholder="성함을 입력해주세요"
-                                    onBlur={(e) => validateField("from_name", e.target.value)}
-                                    style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'var(--glass-bg)', border: errors.from_name ? '1px solid #ef4444' : '1px solid var(--glass-border)', color: 'white', outline: 'none' }}
-                                />
-                                {errors.from_name && <p style={{ color: '#ef4444', fontSize: '0.75rem', marginTop: '0.5rem', marginLeft: '0.5rem' }}>{errors.from_name}</p>}
-                            </div>
-                            <div>
-                                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>이메일</label>
-                                <input
-                                    name="email"
-                                    type="email"
-                                    placeholder="이메일을 입력해 주세요."
-                                    onBlur={(e) => validateField("email", e.target.value)}
-                                    style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'var(--glass-bg)', border: errors.email ? '1px solid #ef4444' : '1px solid var(--glass-border)', color: 'white', outline: 'none' }}
-                                />
-                                {errors.email && <p style={{ color: '#ef4444', fontSize: '0.75rem', marginTop: '0.5rem', marginLeft: '0.5rem' }}>{errors.email}</p>}
-                            </div>
-                            <div>
-                                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>연락처</label>
-                                <input
+                                    id="phone"
                                     name="phone"
                                     type="tel"
+                                    className={`form-input ${errors.phone ? 'invalid' : ''}`}
                                     value={phone}
                                     onChange={handlePhoneChange}
                                     onBlur={(e) => validateField("phone", e.target.value)}
                                     placeholder="010-0000-0000"
                                     maxLength={13}
-                                    style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'var(--glass-bg)', border: errors.phone ? '1px solid #ef4444' : '1px solid var(--glass-border)', color: 'white', outline: 'none' }}
                                 />
-                                {errors.phone && <p style={{ color: '#ef4444', fontSize: '0.75rem', marginTop: '0.5rem', marginLeft: '0.5rem' }}>{errors.phone}</p>}
+                                {errors.phone && <p className="form-error">{errors.phone}</p>}
                             </div>
-                            <div>
-                                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>문의 내용</label>
+
+                            <div className="form-field">
+                                <label className="form-label" htmlFor="message">문의 내용</label>
                                 <textarea
+                                    id="message"
                                     name="message"
                                     rows={5}
-                                    placeholder="문의하실 내용을 정확히 입력해주세요"
+                                    className={`form-input ${errors.message ? 'invalid' : ''}`}
+                                    placeholder="프로젝트 규모, 기간, 현재 상황 등을 적어주시면 답변이 빠릅니다."
                                     onBlur={(e) => validateField("message", e.target.value)}
-                                    style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'var(--glass-bg)', border: errors.message ? '1px solid #ef4444' : '1px solid var(--glass-border)', color: 'white', outline: 'none', resize: 'none' }}
                                 ></textarea>
-                                {errors.message && <p style={{ color: '#ef4444', fontSize: '0.75rem', marginTop: '0.5rem', marginLeft: '0.5rem' }}>{errors.message}</p>}
+                                {errors.message && <p className="form-error">{errors.message}</p>}
                             </div>
-                            <button type="submit" className="btn-primary" style={{ width: '100%', border: 'none', cursor: 'pointer', marginTop: '1rem', fontSize: '1rem', fontWeight: '700' }}>
-                                메시지 보내기
+
+                            <button type="submit" className="btn btn--primary form-submit">
+                                문의 보내기
                             </button>
-                        </div>
-                    </form>
+                            <p className="form-note">
+                                남겨주신 연락처는 문의 답변에만 사용합니다.
+                            </p>
+                        </form>
+                    </div>
                 </div>
             </section>
         </motion.div>

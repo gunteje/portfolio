@@ -19,7 +19,7 @@ function ScrollToTop() {
         const element = document.getElementById(id);
 
         if (element) {
-          const headerOffset = 80;
+          const headerOffset = 84;
           const elementPosition = element.getBoundingClientRect().top;
           const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
 
@@ -56,17 +56,15 @@ function App() {
       {/* Navbar */}
       <nav className={`navbar ${scrolled ? 'scrolled' : ''}`}>
         <div className="container navbar-content">
-          <Link to="/" className="logo gradient-text" style={{ textDecoration: 'none' }}>
-            <img src="/portfolio/logo.svg" alt="GT" style={{ width: '24px', height: '24px', marginRight: '8px', verticalAlign: 'middle' }} />
-            ANDERSON
+          <Link to="/" className="logo">
+            <img src="/portfolio/logo.svg" alt="" />
+            <span className="logo-name">Anderson<i className="logo-dot">.</i></span>
           </Link>
           <div className="nav-links">
-            <Link to={getLink("#about")}>About</Link>
-            <Link to={getLink("#milestones")}>Career</Link>
-            <Link to={getLink("#skills")}>Skills</Link>
-            <Link to="/products" className={location.pathname.startsWith('/products') ? 'active' : ''}>Products</Link>
-            <Link to={getLink("#projects")}>Work</Link>
-            <Link to={getLink("#contact")}>Contact</Link>
+            <Link to={getLink("#about")} className="hide-xs">소개</Link>
+            <Link to={getLink("#work")}>대표 작업</Link>
+            <Link to={getLink("#career")}>경력</Link>
+            <Link to={getLink("#contact")} className="nav-cta">문의</Link>
           </div>
         </div>
       </nav>
@@ -80,8 +78,13 @@ function App() {
       </AnimatePresence>
 
       <footer className="footer">
-        <div className="container">
-          <p>© {new Date().getFullYear()} Anderson Portfolio. All rights reserved.</p>
+        <div className="container footer-inner">
+          <p>© {new Date().getFullYear()} Anderson</p>
+          <div className="footer-links">
+            <a href="https://github.com/gunteje" target="_blank" rel="noreferrer">GitHub</a>
+            <a href="https://devnotes-kr.blogspot.com" target="_blank" rel="noreferrer">데브노트</a>
+            <a href="mailto:airnbsong@gmail.com">이메일</a>
+          </div>
         </div>
       </footer>
     </div>

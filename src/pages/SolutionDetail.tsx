@@ -10,67 +10,72 @@ function SolutionDetail() {
 
     if (!project) {
         return (
-            <div className="container" style={{ paddingTop: '150px', textAlign: 'center' }}>
-                <h2>Product not found</h2>
-                <button className="btn-primary" onClick={() => navigate('/products')}>Back to Solutions</button>
+            <div className="container detail-page">
+                <h2>제품을 찾을 수 없습니다</h2>
+                <p style={{ color: 'var(--muted)', marginTop: '0.75rem', marginBottom: '1.5rem' }}>
+                    주소가 바뀌었거나 삭제된 페이지입니다.
+                </p>
+                <button className="btn btn--primary" onClick={() => navigate('/products')}>제품 목록으로</button>
             </div>
         );
     }
 
     return (
         <motion.section
-            className="section"
-            style={{ minHeight: '100vh', paddingTop: '100px' }}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.4 }}
+            className="detail-page"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35 }}
         >
             <div className="container">
-                <div className="project-card" style={{ maxWidth: '1000px', margin: '0 auto', padding: '3rem' }}>
-                    <div style={{ marginBottom: '2rem', textAlign: 'center' }}>
-                        <h1 style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>{project.title}</h1>
+                <div className="detail-head">
+                    <p className="eyebrow">Product</p>
+                    <h1>{project.title}</h1>
+                    <p className="detail-meta">
+                        {project.period}
+                        {project.status && ` · ${project.status}`}
+                        {` · ${project.role}`}
+                    </p>
+                </div>
 
+                {project.images && project.images.length > 0 ? (
+                    <figure className="detail-figure">
+                        <img src={project.images[0]} alt={`${project.title} 화면`} />
+                    </figure>
+                ) : project.imageUrl ? (
+                    <figure className="detail-figure">
+                        <img src={project.imageUrl} alt={`${project.title} 화면`} />
+                    </figure>
+                ) : null}
+
+                {project.images && project.images.length > 1 && (
+                    <div className="detail-grid">
+                        {project.images.slice(1).map((img, idx) => (
+                            <figure className="detail-figure" key={idx}>
+                                <img src={img} alt={`${project.title} 화면 ${idx + 2}`} />
+                            </figure>
+                        ))}
                     </div>
+                )}
 
-                    <div style={{ marginBottom: '2rem', textAlign: 'center', maxWidth: '800px', margin: '0 auto 1rem auto' }}>
-                        <h3 style={{ fontSize: '1.2rem', color: 'var(--text-secondary)', marginBottom: '0', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Overview</h3>
-                    </div>
-
-                    {project.images && project.images.length > 0 ? (
-                        <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid var(--glass-border)', boxShadow: '0 4px 20px rgba(0,0,0,0.3)', marginBottom: '3rem' }}>
-                            <img src={project.images[0]} alt={project.title} style={{ width: '100%', display: 'block' }} />
-                        </div>
-                    ) : project.imageUrl && (
-                        <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid var(--glass-border)', boxShadow: '0 4px 20px rgba(0,0,0,0.3)', marginBottom: '3rem' }}>
-                            <img src={project.imageUrl} alt={project.title} style={{ width: '100%', display: 'block' }} />
-                        </div>
+                <div className="detail-section">
+                    <h3>소개</h3>
+                    <p>{project.description}</p>
+                    {project.features && (
+                        <ul className="detail-features">
+                            {project.features.map((f, idx) => <li key={idx}>{f}</li>)}
+                        </ul>
                     )}
+                </div>
 
-
-
-                    {/* Sub Images */}
-                    {project.images && project.images.length > 1 && (
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '2rem', marginBottom: '3rem', alignItems: 'start' }}>
-                            {project.images.slice(1).map((img, idx) => (
-                                <div key={idx} style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid var(--glass-border)', boxShadow: '0 4px 20px rgba(0,0,0,0.3)' }}>
-                                    <img src={img} alt={`${project.title} detail ${idx + 1}`} style={{ width: '100%', height: 'auto', display: 'block' }} />
-                                </div>
-                            ))}
-                        </div>
-                    )}
-
-
-
-                    <div>
-                        <h3 style={{ fontSize: '1.5rem', marginBottom: '1.5rem', borderBottom: '1px solid var(--glass-border)', paddingBottom: '0.5rem' }}>Tech Stack</h3>
-                        <div className="project-tags" style={{ justifyContent: 'left' }}>
-                            {project.tech.map((t, i) => (
-                                <span key={i} className="project-tag" style={{ fontSize: '1rem', padding: '0.5rem 1rem' }}>{t}</span>
-                            ))}
-                        </div>
+                <div className="detail-section">
+                    <h3>기술 스택</h3>
+                    <div className="work-tags" style={{ marginTop: 0 }}>
+                        {project.tech.map((t, i) => (
+                            <span className="tag" key={i}>{t}</span>
+                        ))}
                     </div>
-
                 </div>
             </div>
         </motion.section>
