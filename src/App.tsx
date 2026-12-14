@@ -83,7 +83,7 @@ function App() {
           <div className="footer-links">
             <a href="https://github.com/gunteje" target="_blank" rel="noreferrer">GitHub</a>
             <a href="https://devnotes-kr.blogspot.com" target="_blank" rel="noreferrer">데브노트</a>
-            <a href="mailto:airnbsong@gmail.com">이메일</a>
+            <a href="mailto:prins98@naver.com">이메일</a>
           </div>
         </div>
       </footer>

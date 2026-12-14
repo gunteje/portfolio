@@ -17,7 +17,7 @@ const CATEGORY_KEYS: CategoryKey[] = ['All', 'C#', 'Web', 'DB', 'C++', 'Products
 const CONTACT_LINKS = [
     { label: 'GitHub', value: 'github.com/gunteje', href: 'https://github.com/gunteje' },
     { label: '기술 블로그', value: 'devnotes-kr.blogspot.com', href: 'https://devnotes-kr.blogspot.com' },
-    { label: '이메일', value: 'airnbsong@gmail.com', href: 'mailto:airnbsong@gmail.com' },
+    { label: '이메일', value: 'prins98@naver.com', href: 'mailto:prins98@naver.com' },
 ];
 
 function Portfolio() {
@@ -410,7 +410,7 @@ function Portfolio() {
                                         setErrors({});
                                         (e.target as HTMLFormElement).reset();
                                     }, (err) => {
-                                        alert("전송에 실패했습니다. 이메일(airnbsong@gmail.com)로 직접 연락 부탁드립니다.");
+                                        alert("전송에 실패했습니다. 이메일(prins98@naver.com)로 직접 연락 부탁드립니다.");
                                         console.error(err);
                                         if (btn) {
                                             btn.innerText = "다시 시도";
