@@ -302,10 +302,6 @@ function Portfolio() {
                                 고칠 수 있게 만드는 편입니다. 인수인계와 유지보수를 맡는 사람이 코드를
                                 읽고 바로 손댈 수 있어야 한다고 생각합니다.
                             </p>
-                            <p>
-                                지금은 직접 만든 매매 기록 앱 <strong>TradeVault</strong>를 출시 준비 중입니다.
-                                기획부터 화면, 개발, 배포까지 혼자 맡아 진행하고 있습니다.
-                            </p>
                         </div>
 
                         <div className="skills">

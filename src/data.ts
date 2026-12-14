@@ -28,31 +28,17 @@ export const CATEGORY_LABELS: Record<CategoryKey, string> = {
 
 export const ALL_PROJECTS: Project[] = [
     {
-        id: 26,
+        id: 25,
         title: "이마트24 모바일 POS MAUI 전환",
-        period: "2026.02 ~ 현재",
+        period: "2026.02 ~ 2026.12",
         client: "(주)이마트",
         company: "(주)다온링크",
         role: "AD, PG",
         tech: ["C#", "Xamarin", "MAUI", "MSSQL", "SQLite", "Web API"],
         category: 'C#',
-        status: "진행 중",
+        status: "완료",
         description: "Xamarin 기반 모바일 POS를 MAUI 구조로 옮기고, 화면(VIEW)과 비즈니스 로직을 전환했습니다."
-    },
-    {
-        id: 25,
-        title: "TradeVault",
-        period: "2025.12 ~ 현재",
-        client: "자체 제품",
-        company: "Anderson Lab",
-        role: "기획 · 개발 · 디자인",
-        tech: ["Electron", "React", "TypeScript"],
-        category: 'Products',
-        status: "출시 준비 중",
-        description: "거래소 매매 기록을 모아 정리하고, 포지션과 패턴을 분석해 주는 데스크톱 앱입니다. 출시를 준비하고 있습니다.",
-        images: ["/portfolio/tradevault-preview.png", "/portfolio/tradevault-settings.png", "/portfolio/tradevault-ai-report.png", "/portfolio/tradevault-security.png"],
-        features: ["바이낸스 90일 심층 동기화", "지능형 포지션 그룹화 로직", "AI 기반 매매 패턴 정밀 진단", "다국어 지원 및 전역 테마 시스템"]
-    },
+    }
     {
         id: 24,
         title: "신성통상 차세대 POS 개발",
