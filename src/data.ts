@@ -405,5 +405,6 @@ export const FEATURED_WORK: FeaturedWork[] = [
 export const SKILLS = [
     { category: "Application", list: ["C#", "C++", "WPF", "WinForm", "MAUI", "WCF", "Xamarin", "IOCP"] },
     { category: "Web & Server", list: ["ASP.NET", "ASP.NET Core", "Spring", "JSP", "eGovFrame", "PHP", "CodeIgniter"] },
-    { category: "Database & ETC", list: ["MSSQL", "Oracle", "PostgreSQL", "SQLite", "Tibco"] }
+    { category: "Database & ETC", list: ["MSSQL", "Oracle", "PostgreSQL", "SQLite", "Tibco"] },
+    { category: "AI", list: ["Claude", "Gemini", "PI Agent", "Harness Engineering", "OpenCode", "Local LLM", "Strata", "Qwen", "Prompt Engineering"] }
 ];
