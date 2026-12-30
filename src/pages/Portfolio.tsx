@@ -136,7 +136,7 @@ function Portfolio() {
                             </div>
                             <div className="hero-fact">
                                 <dt>쓰는 기술</dt>
-                                <dd>C# · .NET, WPF · MAUI, ASP.NET, MSSQL · Oracle, React · TypeScript , AI(Prompt,Harness Engineering</dd>
+                                <dd>C# · .NET, WPF · MAUI, ASP.NET, MSSQL · Oracle, React · TypeScript , AI(Prompt,Harness Engineering)</dd>
                             </div>
                             <div className="hero-fact">
                                 <dt>기록</dt>
